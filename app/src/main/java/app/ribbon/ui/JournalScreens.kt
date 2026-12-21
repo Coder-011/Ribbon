@@ -340,21 +340,21 @@ fun EditorScreen(vm: AppViewModel, id: Long?, presetDate: String?) {
                 modifier = Modifier.clip(shape).background(t.accent).clickable { close() }.padding(horizontal = 18.dp, vertical = 9.dp)
             )
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 28.dp).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (base != null && base.tzId != zone.id) {
                 val o = base.tzOffsetMin
                 Text("Time zone: ${base.tzId}, UTC${if (o < 0) "-" else "+"}${abs(o) / 60}:${"%02d".format(abs(o) % 60)}", style = chrome(12, t.muted))
             }
             BasicTextField(
                 value = title, onValueChange = { title = it; dirty = true }, modifier = Modifier.fillMaxWidth(),
-                textStyle = serif(24, t.ink, FontWeight.SemiBold), cursorBrush = SolidColor(t.accent), singleLine = true,
+                textStyle = serif(26, t.ink, FontWeight.SemiBold), cursorBrush = SolidColor(t.accent), singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                decorationBox = { inner -> Box { if (title.isEmpty()) Text("Title (optional)", style = serif(24, t.muted, FontWeight.SemiBold)); inner() } }
+                decorationBox = { inner -> Box { if (title.isEmpty()) Text("Title (optional)", style = serif(26, t.muted, FontWeight.SemiBold)); inner() } }
             )
             BasicTextField(
                 value = body, onValueChange = { body = it; dirty = true },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                textStyle = serif(18, t.ink, FontWeight.Normal, 1.6f), cursorBrush = SolidColor(t.accent),
+                textStyle = serif(18, t.ink, FontWeight.Normal, 1.65f), cursorBrush = SolidColor(t.accent),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
             )
         }

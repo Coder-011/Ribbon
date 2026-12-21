@@ -36,10 +36,7 @@ fun LockScreen(vm: AppViewModel) {
     Column(
         Modifier.fillMaxSize().padding(horizontal = 28.dp).padding(bottom = 36.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Ribbon(20.dp, 64.dp)
-            Text("Ribbon", style = serif(22, t.muted, FontWeight.Light), modifier = Modifier.padding(top = 8.dp))
-        }
+        Brand()
         Spacer(Modifier.weight(1f))
         Text(
             if (recovery) "Enter your recovery key" else vm.questions.getOrElse(vm.questionIndex) { "" },
@@ -74,19 +71,19 @@ fun SetupScreen(vm: AppViewModel) {
     val questions = remember { SUGGESTED.map { mutableStateOf(it) } }
     val answers = remember { SUGGESTED.map { mutableStateOf("") } }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Ribbon(20.dp, 56.dp)
-        Text("Set up your lock", style = serif(30, t.ink, FontWeight.SemiBold, 1.25f))
+        Brand()
+        Text("Set up your lock", style = serif(32, t.ink, FontWeight.SemiBold, 1.2f))
         Text(
             "Answer all three. Any one answer opens your journal later. Question text is stored unencrypted next to the database.",
             style = chrome(14, t.muted)
         )
         questions.indices.forEach { i ->
             Text("Question ${i + 1}", style = chrome(13, t.muted, FontWeight.SemiBold))
-            Field(questions[i].value, { questions[i].value = it }, "Question")
-            Field(answers[i].value, { answers[i].value = it }, "Answer")
+            Field(questions[i].value, { questions[i].value = it }, "Question", Modifier.height(56.dp))
+            Field(answers[i].value, { answers[i].value = it }, "Answer", Modifier.height(56.dp))
             if (answers[i].value.isNotBlank())
                 Text("Your answer will be read as: ${KeyVault.normalize(answers[i].value)}", style = chrome(12, t.muted))
         }
@@ -95,7 +92,7 @@ fun SetupScreen(vm: AppViewModel) {
             style = chrome(13, t.muted)
         )
         vm.error?.let { Text(it, style = chrome(14, t.danger)) }
-        PrimaryButton(if (vm.busy) "Creating lock" else "Create lock", Modifier.fillMaxWidth(), enabled = !vm.busy) {
+        PrimaryButton(if (vm.busy) "Creating lock" else "Create lock", Modifier.fillMaxWidth().height(56.dp), enabled = !vm.busy) {
             vm.setup(questions.indices.map { questions[it].value to answers[it].value })
         }
     }
@@ -110,11 +107,11 @@ fun RecoveryScreen(vm: AppViewModel, key: String) {
     var last by remember { mutableStateOf("") }
     val ok = first.trim().equals(groups.first(), true) && last.trim().equals(groups.last(), true)
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Ribbon(20.dp, 56.dp)
-        Text("Your recovery key", style = serif(30, t.ink, FontWeight.SemiBold, 1.25f))
+        Brand()
+        Text("Your recovery key", style = serif(32, t.ink, FontWeight.SemiBold, 1.2f))
         Text("Shown once. If you forget every answer, this is the only way back in. Write it down.", style = chrome(14, t.muted))
         groups.chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -123,8 +120,8 @@ fun RecoveryScreen(vm: AppViewModel, key: String) {
         }
         LinkText("Copy key") { clipboard.setText(AnnotatedString(key)) }
         Text("To continue, type the first and last group.", style = chrome(14, t.muted))
-        Field(first, { first = it }, "First group")
-        Field(last, { last = it }, "Last group")
-        PrimaryButton("Continue", Modifier.fillMaxWidth(), enabled = ok) { vm.confirmRecoveryKeySaved() }
+        Field(first, { first = it }, "First group", Modifier.height(56.dp))
+        Field(last, { last = it }, "Last group", Modifier.height(56.dp))
+        PrimaryButton("Continue", Modifier.fillMaxWidth().height(56.dp), enabled = ok) { vm.confirmRecoveryKeySaved() }
     }
 }

@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.font.FontStyle
 import app.ribbon.AppViewModel
 import app.ribbon.Dest
 import java.text.NumberFormat
@@ -56,12 +58,9 @@ fun CalendarScreen(vm: AppViewModel) {
     val dayEntries = byDate[selected.toString()].orEmpty()
     val shape = RoundedCornerShape(10.dp)
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
         item {
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(ym.month.fullName(), style = serif(34, t.ink, FontWeight.Light), modifier = Modifier.alignByBaseline())
-                Text(ym.year.toString(), style = chrome(16, t.muted), modifier = Modifier.alignByBaseline())
-            }
+            PageTitle(ym.month.fullName(), ym.year.toString())
             Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.clip(shape).border(1.dp, t.line, shape)) {
                     listOf("Entries" to false, "Mood" to true).forEach { (label, m) ->
@@ -169,16 +168,19 @@ fun MemoriesScreen(vm: AppViewModel) {
     }
     val nf = NumberFormat.getIntegerInstance(Locale.ENGLISH)
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-        Text("Memories", style = serif(34, t.ink, FontWeight.Light), modifier = Modifier.padding(vertical = 8.dp))
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
+        PageTitle("Memories")
         if (shown != null) {
             val card = RoundedCornerShape(20.dp)
             Column(
                 Modifier.padding(top = 10.dp, bottom = 10.dp).fillMaxWidth().clip(card).background(t.surface).border(1.dp, t.line, card)
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("On this day", style = chrome(13, t.accent, FontWeight.SemiBold))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(18.dp).height(2.dp).background(t.accent))
+                    Text("On this day", style = chrome(13, t.accent, FontWeight.SemiBold))
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     past.map { it.date().year }.distinct().forEach { y ->
                         val on = y == year
@@ -191,7 +193,7 @@ fun MemoriesScreen(vm: AppViewModel) {
                     }
                 }
                 Text(
-                    shown.previewText(), style = serif(16, t.ink, FontWeight.Normal, 1.5f), maxLines = 4,
+                    shown.previewText(), style = serif(17, t.ink, FontWeight.Normal, 1.55f).copy(fontStyle = FontStyle.Italic), maxLines = 4,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.clickable { vm.open(Dest.Reader(shown.id)) }
                 )
@@ -223,7 +225,7 @@ private fun MemoryRow(label: String, detail: String, onClick: () -> Unit) {
 private fun Stat(value: String, label: String, modifier: Modifier) {
     val t = LocalTheme.current
     Column(modifier) {
-        Text(value, style = serif(32, t.ink, FontWeight.Light))
+        Text(value, style = serif(34, t.ink, FontWeight.Light))
         Text(label, style = chrome(12, t.muted))
     }
 }
@@ -233,11 +235,11 @@ fun FavoritesScreen(vm: AppViewModel) {
     val t = LocalTheme.current
     val favs = vm.entries.filter { it.favorite }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 24.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", style = chrome(32, t.ink), modifier = Modifier.clickable { vm.back() }.padding(horizontal = 8.dp))
-            Text("Favorites", style = serif(24, t.ink, FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp))
+            Text("Favorites", style = serif(26, t.ink, FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp))
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 24.dp)) {
             if (favs.isEmpty()) item {
                 Text("No favorites yet. Tap the star in an entry.", style = chrome(14, t.muted), modifier = Modifier.padding(top = 16.dp))
             }
@@ -258,9 +260,9 @@ fun SearchScreen(vm: AppViewModel) {
         if (needle.isEmpty()) emptyList()
         else vm.entries.filter { "${it.title.orEmpty()} ${it.body}".contains(needle, ignoreCase = true) }
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Text("Search", style = serif(34, t.ink, FontWeight.Light), modifier = Modifier.padding(vertical = 8.dp))
-        Field(q, { q = it }, "Search entries or #tags")
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+        PageTitle("Search")
+        Field(q, { q = it }, "Search entries or #tags", Modifier.height(56.dp))
         if (needle.isNotEmpty() && results.isEmpty())
             Text("No entries match “$needle”.", style = chrome(14, t.muted), modifier = Modifier.padding(top = 16.dp))
         LazyColumn(Modifier.fillMaxSize().padding(top = 8.dp)) {

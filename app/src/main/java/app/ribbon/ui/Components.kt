@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** The one signature element: a bookmark ribbon, notch half the width up from the bottom. */
 @Composable
@@ -45,6 +46,25 @@ fun Ribbon(width: Dp, height: Dp, modifier: Modifier = Modifier) {
             moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h); lineTo(w / 2f, h - w / 2f); lineTo(0f, h); close()
         }
         drawPath(p, color)
+    }
+}
+
+/** Large light page title shared by the top-level screens. */
+@Composable
+fun PageTitle(title: String, detail: String? = null, modifier: Modifier = Modifier) {
+    val t = LocalTheme.current
+    Row(modifier.fillMaxWidth().padding(top = 14.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, style = serif(44, t.ink, FontWeight.Light).copy(letterSpacing = (-1.4).sp), modifier = Modifier.alignByBaseline())
+        if (detail != null) Text(detail, style = chrome(15, t.muted), modifier = Modifier.alignByBaseline())
+    }
+}
+
+/** Ribbon with the wordmark, as on Lock. */
+@Composable
+fun Brand() {
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Ribbon(20.dp, 64.dp)
+        Text("Ribbon", style = serif(22, LocalTheme.current.muted, FontWeight.Light), modifier = Modifier.padding(top = 8.dp))
     }
 }
 
