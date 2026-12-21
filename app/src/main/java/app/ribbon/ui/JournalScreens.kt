@@ -50,6 +50,15 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.sp
 import app.ribbon.AppViewModel
 import app.ribbon.Dest
 import app.ribbon.data.Entry
@@ -66,17 +75,17 @@ import kotlin.math.abs
 fun EntryRow(e: Entry, showRail: Boolean, showDate: Boolean, onClick: () -> Unit) {
     val t = LocalTheme.current
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(top = 18.dp, bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        if (showRail) Column(Modifier.width(44.dp)) {
+        if (showRail) Column(Modifier.width(42.dp)) {
             if (showDate) {
                 val d = e.date()
-                Text(d.dayOfMonth.toString(), style = serif(30, if (d == LocalDate.now()) t.accent else t.ink, FontWeight.Light))
+                Text(d.dayOfMonth.toString(), style = serif(34, if (d == LocalDate.now()) t.accent else t.ink, FontWeight.Light))
                 Text(d.weekdayShort(), style = chrome(12, t.muted))
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(e.displayTitle(), style = serif(18, t.ink, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val preview = e.previewText()
             if (preview.isNotEmpty() && !e.title.isNullOrBlank())
@@ -122,9 +131,9 @@ fun JournalScreen(vm: AppViewModel) {
     }.maxByOrNull { it.entryDate }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(today.month.fullName(), style = serif(34, t.ink, FontWeight.Light), modifier = Modifier.alignByBaseline())
-            Text(today.year.toString(), style = chrome(16, t.muted), modifier = Modifier.alignByBaseline())
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(today.month.fullName(), style = serif(44, t.ink, FontWeight.Light).copy(letterSpacing = (-1.4).sp), modifier = Modifier.alignByBaseline())
+            Text(today.year.toString(), style = chrome(15, t.muted), modifier = Modifier.alignByBaseline())
             Spacer(Modifier.weight(1f))
             Box {
                 Text("···", style = chrome(20, t.muted), modifier = Modifier.clickable { menu = true })
@@ -134,14 +143,14 @@ fun JournalScreen(vm: AppViewModel) {
             }
         }
         Box(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 88.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 88.dp)) {
                 if (cont != null) item {
                     Row(
-                        Modifier.fillMaxWidth().clickable { vm.open(Dest.Reader(cont.id)) }.padding(bottom = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        Modifier.fillMaxWidth().clickable { vm.open(Dest.Reader(cont.id)) }.padding(top = 10.dp, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Ribbon(16.dp, 46.dp)
-                        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("Continue reading", style = chrome(16, t.ink, FontWeight.SemiBold))
                             Text("${cont.date().format(DAY_MONTH)} · ${cont.displayTitle()}", style = chrome(13, t.muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
@@ -150,16 +159,19 @@ fun JournalScreen(vm: AppViewModel) {
                 if (otd != null) item {
                     val shape = RoundedCornerShape(20.dp)
                     Column(
-                        Modifier.padding(top = 10.dp, bottom = 6.dp).fillMaxWidth().clip(shape).background(t.surface)
+                        Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(shape).background(t.surface)
                             .border(1.dp, t.line, shape).clickable { vm.open(Dest.Reader(otd.id)) }
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(otd.date().year.toString(), style = serif(44, t.accent, FontWeight.Light), modifier = Modifier.alignByBaseline())
-                            Text("On this day", style = chrome(14, t.muted), modifier = Modifier.alignByBaseline())
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.width(18.dp).height(2.dp).background(t.accent))
+                            Text("On this day · ${otd.date().year}", style = chrome(13, t.accent, FontWeight.SemiBold))
                         }
-                        Text(otd.previewText(), style = serif(16, t.ink, FontWeight.Normal, 1.5f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            otd.previewText(), style = serif(17, t.ink, FontWeight.Normal, 1.55f).copy(fontStyle = FontStyle.Italic),
+                            maxLines = 3, overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 if (entries.isEmpty()) item {
@@ -178,7 +190,7 @@ fun JournalScreen(vm: AppViewModel) {
                         is Item.Month -> Text(it.label, style = serif(22, t.ink, FontWeight.Light), modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
                         is Item.Row -> {
                             EntryRow(it.e, showRail = true, showDate = it.showDate) { vm.open(Dest.Reader(it.e.id)) }
-                            Hairline()
+                            Hairline(Modifier.padding(start = 58.dp))
                         }
                     }
                 }
@@ -205,12 +217,12 @@ fun ReaderScreen(vm: AppViewModel, id: Long) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().padding(start = 12.dp, end = 64.dp, top = 8.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically
+                Modifier.fillMaxWidth().padding(start = 14.dp, end = 68.dp, top = 10.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("‹", style = chrome(32, t.ink), modifier = Modifier.clickable { vm.back() }.padding(horizontal = 8.dp))
                 Spacer(Modifier.weight(1f))
-                Text(if (e.favorite) "★" else "☆", style = chrome(22, if (e.favorite) t.accent else t.ink), modifier = Modifier.clickable { vm.toggleFavorite(e) })
+                Star(e.favorite) { vm.toggleFavorite(e) }
                 Box {
                     Text("···", style = chrome(20, t.muted), modifier = Modifier.clickable { menu = true })
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -220,28 +232,48 @@ fun ReaderScreen(vm: AppViewModel, id: Long) {
                 }
             }
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 560.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 14.dp).widthIn(max = 560.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(d.dayOfMonth.toString(), style = serif(72, t.ink, FontWeight.Light).copy(lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified))
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(d.dayOfMonth.toString(), style = serif(80, t.ink, FontWeight.Light).copy(letterSpacing = (-3).sp))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(d.weekdayFull(), style = chrome(16, t.ink, FontWeight.SemiBold))
                         Text("${d.month.fullName()} ${d.year}", style = chrome(14, t.muted))
                     }
                 }
-                if (!e.title.isNullOrBlank()) Text(e.title, style = serif(24, t.ink, FontWeight.SemiBold))
+                if (!e.title.isNullOrBlank()) Text(e.title, style = serif(26, t.ink, FontWeight.SemiBold, 1.2f))
                 Box(Modifier.width(28.dp).height(2.dp).background(t.accent))
                 Markdown(e.body)
             }
             Hairline()
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 28.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 30.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 if (older != null) Text("‹  ${older.date().format(DAY_MONTH)}", style = chrome(15, t.muted), modifier = Modifier.clickable { vm.open(Dest.Reader(older.id)) })
                 else Spacer(Modifier)
                 if (newer != null) Text("${newer.date().format(DAY_MONTH)}  ›", style = chrome(15, t.muted), modifier = Modifier.clickable { vm.open(Dest.Reader(newer.id)) })
             }
         }
         Ribbon(20.dp, 72.dp, Modifier.align(Alignment.TopEnd).padding(end = 24.dp))
+    }
+}
+
+/** Outlined favorite star from the Reader design; filled once set. */
+@Composable
+private fun Star(on: Boolean, onClick: () -> Unit) {
+    val t = LocalTheme.current
+    val color = if (on) t.accent else t.ink
+    Canvas(
+        Modifier.clickable(onClick = onClick).padding(6.dp).size(22.dp)
+            .semantics { contentDescription = if (on) "Remove favorite" else "Add favorite" }
+    ) {
+        val u = size.width / 24f
+        val points = listOf(12f to 3.2f, 14.7f to 8.8f, 20.8f to 9.6f, 16.3f to 13.8f, 17.4f to 19.8f,
+            12f to 16.8f, 6.6f to 19.8f, 7.7f to 13.8f, 3.2f to 9.6f, 9.3f to 8.8f)
+        val path = Path()
+        points.forEachIndexed { i, (x, y) -> if (i == 0) path.moveTo(x * u, y * u) else path.lineTo(x * u, y * u) }
+        path.close()
+        if (on) drawPath(path, color)
+        drawPath(path, color, style = Stroke(width = 1.6f * u, join = StrokeJoin.Round))
     }
 }
 

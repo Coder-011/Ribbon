@@ -15,6 +15,7 @@ jobs:
           B=https://raw.githubusercontent.com/google/fonts/main/ofl
           mkdir -p app/src/main/res/font
           curl -fsSL "$B/literata/Literata%5Bopsz%2Cwght%5D.ttf" -o app/src/main/res/font/literata.ttf
+          curl -fsSL "$B/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf" -o app/src/main/res/font/literata_italic.ttf
           curl -fsSL "$B/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf" -o app/src/main/res/font/atkinson.ttf
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }

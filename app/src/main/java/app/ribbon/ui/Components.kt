@@ -111,7 +111,7 @@ fun WriteButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val t = LocalTheme.current
     Box(
         modifier.clip(RoundedCornerShape(20.dp)).background(t.accent).clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 14.dp)
+            .padding(horizontal = 24.dp, vertical = 15.dp)
     ) { Text("Write", style = chrome(16, t.onAccent, FontWeight.SemiBold)) }
 }
 
@@ -127,7 +127,7 @@ fun BottomNav(selected: Int, onSelect: (Int) -> Unit) {
             TABS.forEachIndexed { i, label ->
                 val on = i == selected
                 Column(
-                    Modifier.weight(1f).clickable { onSelect(i) }.padding(top = 10.dp),
+                    Modifier.weight(1f).clickable { onSelect(i) }.padding(top = 11.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

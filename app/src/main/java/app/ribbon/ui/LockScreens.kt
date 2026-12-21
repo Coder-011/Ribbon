@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,23 +34,28 @@ fun LockScreen(vm: AppViewModel) {
         if (!vm.busy) { if (recovery) vm.unlockWithRecovery(answer) else vm.unlockWithAnswer(answer) }
     }
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = 0.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        Modifier.fillMaxSize().padding(horizontal = 28.dp).padding(bottom = 36.dp)
     ) {
-        Ribbon(28.dp, 112.dp, Modifier.align(Alignment.End))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Ribbon(20.dp, 64.dp)
+            Text("Ribbon", style = serif(22, t.muted, FontWeight.Light), modifier = Modifier.padding(top = 8.dp))
+        }
         Spacer(Modifier.weight(1f))
         Text(
             if (recovery) "Enter your recovery key" else vm.questions.getOrElse(vm.questionIndex) { "" },
-            style = serif(30, t.ink, FontWeight.SemiBold, 1.25f)
+            style = serif(32, t.ink, FontWeight.SemiBold, 1.2f)
         )
+        Spacer(Modifier.height(14.dp))
         Text(
             if (recovery) "The 64-character key shown once at setup." else "Answer any one question to open your journal.",
             style = chrome(14, t.muted)
         )
-        Field(answer, { answer = it }, if (recovery) "Recovery key" else "Your answer", onDone = { submit() })
-        vm.error?.let { Text(it, style = chrome(14, t.danger)) }
-        PrimaryButton(if (vm.busy) "Unlocking" else "Unlock", Modifier.fillMaxWidth(), enabled = !vm.busy) { submit() }
-        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Spacer(Modifier.height(26.dp))
+        Field(answer, { answer = it }, if (recovery) "Recovery key" else "Your answer", Modifier.height(56.dp), onDone = { submit() })
+        vm.error?.let { Text(it, style = chrome(14, t.danger), modifier = Modifier.padding(top = 10.dp)) }
+        Spacer(Modifier.height(12.dp))
+        PrimaryButton(if (vm.busy) "Unlocking" else "Unlock", Modifier.fillMaxWidth().height(56.dp), enabled = !vm.busy) { submit() }
+        Column(Modifier.padding(top = 30.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (!recovery) LinkText("Try a different question") { vm.nextQuestion(); answer = "" }
             LinkText(if (recovery) "Back to questions" else "Use recovery key") { recovery = !recovery; answer = "" }
         }
