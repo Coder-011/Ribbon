@@ -155,15 +155,23 @@ fun JournalScreen(vm: AppViewModel) {
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text("On this day, ${otd.date().year}", style = chrome(13, t.accent, FontWeight.SemiBold))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(otd.date().year.toString(), style = serif(44, t.accent, FontWeight.Light), modifier = Modifier.alignByBaseline())
+                            Text("On this day", style = chrome(14, t.muted), modifier = Modifier.alignByBaseline())
+                        }
                         Text(otd.previewText(), style = serif(16, t.ink, FontWeight.Normal, 1.5f), maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (entries.isEmpty()) item {
-                    Text(
-                        "Nothing written yet. Write the first entry.", style = chrome(15, t.accent, FontWeight.SemiBold),
-                        modifier = Modifier.padding(top = 24.dp).clickable { vm.open(Dest.Editor(null, null)) }
-                    )
+                    Column(
+                        Modifier.fillMaxWidth().padding(top = 72.dp).clickable { vm.open(Dest.Editor(null, null)) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Ribbon(28.dp, 96.dp)
+                        Text("Your first page is waiting", style = serif(24, t.ink, FontWeight.SemiBold))
+                        Text("Write the first entry", style = chrome(15, t.accent, FontWeight.SemiBold))
+                    }
                 }
                 items(items) { it ->
                     when (it) {

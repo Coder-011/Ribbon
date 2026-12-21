@@ -30,7 +30,15 @@ class KeyVault(context: Context) {
     private val rng = SecureRandom()
     private val argon = Argon2Kt()
 
-    val isSetUp: Boolean get() = file.exists()
+    /** Present until the person confirms they saved the recovery key. */
+    private val pending = File(context.filesDir, "setup-pending")
+
+    val isPending: Boolean get() = pending.exists()
+    val isSetUp: Boolean get() = file.exists() && !isPending
+
+    fun confirmSetup() {
+        pending.delete()
+    }
 
     fun questions(): List<String> {
         val q = JSONObject(file.readText()).getJSONArray("questions")
@@ -63,6 +71,7 @@ class KeyVault(context: Context) {
             .put("questions", qs).put("recovery", JSONObject().put("n", b64(rn)).put("w", b64(rc)))
         val tmp = File(file.parentFile, "key-store.json.tmp")
         tmp.writeText(root.toString())
+        pending.createNewFile()
         check(tmp.renameTo(file)) { "Could not write key store" }
         return SetupResult(dek, formatKey(recovery))
     }

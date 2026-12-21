@@ -20,11 +20,33 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.14.3 }
-      - run: gradle :app:assembleDebug --no-daemon --stacktrace
-      - run: cp app/build/outputs/apk/debug/app-debug.apk ribbon.apk
+      - name: Load signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ribbon.jks"
+            echo "RIBBON_KEYSTORE=$RUNNER_TEMP/ribbon.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secrets. Building a test APK that cannot update an installed copy."
+          fi
+      - name: Build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$RIBBON_KEYSTORE" ]; then
+            gradle :app:assembleRelease --no-daemon --stacktrace
+            cp app/build/outputs/apk/release/app-release.apk ribbon.apk
+          else
+            gradle :app:assembleDebug --no-daemon --stacktrace
+            cp app/build/outputs/apk/debug/app-debug.apk ribbon.apk
+          fi
       - uses: actions/upload-artifact@v4
         with: { name: ribbon-apk, path: ribbon.apk }
       - uses: softprops/action-gh-release@v2
+        if: env.RIBBON_KEYSTORE != ''
         with:
           tag_name: build-${{ github.run_number }}
           name: Ribbon build ${{ github.run_number }}

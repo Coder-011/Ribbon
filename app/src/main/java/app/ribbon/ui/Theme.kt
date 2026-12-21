@@ -34,7 +34,7 @@ class JournalTheme(
 ) {
     /** Calendar heat: mix(surface, accent, 12/30/50/75%) for 1, 2, 3, 4+ entries. */
     fun heat(n: Int): Color =
-        if (n <= 0) surface else lerp(surface, accent, listOf(0.12f, 0.30f, 0.50f, 0.75f)[min(n, 4) - 1])
+        if (n <= 0) surface else lerp(surface, accent, listOf(0.12f, 0.30f, if (dark) 0.40f else 0.50f, 0.75f)[min(n, 4) - 1])
 
     private fun contrast(a: Color, b: Color): Float {
         val l1 = a.luminance(); val l2 = b.luminance()

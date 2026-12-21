@@ -12,8 +12,19 @@ android {
         applicationId = "app.ribbon"
         minSdk = 33
         targetSdk = 35
-        versionCode = 1
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.1.0"
+    }
+    // Signing key comes from the environment (GitHub secrets); it is never committed.
+    val keystore = System.getenv("RIBBON_KEYSTORE")
+    if (keystore != null) {
+        val own = signingConfigs.create("own") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+        buildTypes.getByName("release").signingConfig = own
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

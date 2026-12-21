@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -35,7 +36,7 @@ fun LockScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = 0.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Ribbon(20.dp, 56.dp)
+        Ribbon(28.dp, 112.dp, Modifier.align(Alignment.End))
         Spacer(Modifier.weight(1f))
         Text(
             if (recovery) "Enter your recovery key" else vm.questions.getOrElse(vm.questionIndex) { "" },

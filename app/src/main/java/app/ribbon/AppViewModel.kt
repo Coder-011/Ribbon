@@ -82,15 +82,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         error = null
         busy = true
         viewModelScope.launch {
-            val r = withContext(Dispatchers.Default) { vault.setup(pairs) }
-            questions = vault.questions()
-            openDb(r.dek)
-            busy = false
-            stage = Stage.RecoveryKey(r.recoveryKey)
+            try {
+                // An unfinished earlier setup has no entries and its database uses a discarded key.
+                if (vault.isPending) getApplication<Application>().deleteDatabase("journal.db")
+                val r = withContext(Dispatchers.Default) { vault.setup(pairs) }
+                questions = vault.questions()
+                openDb(r.dek)
+                stage = Stage.RecoveryKey(r.recoveryKey)
+            } catch (e: Exception) {
+                error = "Couldn't create the lock. Try again."
+            } finally {
+                busy = false
+            }
         }
     }
 
-    fun confirmRecoveryKeySaved() { stage = Stage.Unlocked }
+    fun confirmRecoveryKeySaved() {
+        vault.confirmSetup()
+        stage = Stage.Unlocked
+    }
 
     fun unlockWithAnswer(answer: String) = attempt { vault.unlockWithAnswer(questionIndex, answer) }
     fun unlockWithRecovery(key: String) = attempt { vault.unlockWithRecovery(key) }

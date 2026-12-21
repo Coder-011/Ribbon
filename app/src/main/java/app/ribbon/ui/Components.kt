@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
@@ -55,7 +56,9 @@ fun Hairline(modifier: Modifier = Modifier) {
 @Composable
 fun MoodDot(mood: Int) {
     val t = LocalTheme.current
-    Box(Modifier.size(8.dp).clip(CircleShape).background(t.moods[(mood - 1).coerceIn(0, 4)]))
+    val fill = t.moods[(mood - 1).coerceIn(0, 4)]
+    val edge = if (t.dark) fill else lerp(fill, t.ink, 0.45f)
+    Box(Modifier.size(8.dp).clip(CircleShape).background(fill).border(1.dp, edge, CircleShape))
 }
 
 @Composable
