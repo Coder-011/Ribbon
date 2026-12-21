@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import app.ribbon.R
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private fun face(res: Int, w: Int) = Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 
 /** Reading face. Glyphs Literata lacks (Devanagari) fall back per character to the system font. */
