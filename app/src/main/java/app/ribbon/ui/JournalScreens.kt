@@ -126,7 +126,7 @@ fun JournalScreen(vm: AppViewModel) {
             Text(today.year.toString(), style = chrome(16, t.muted), modifier = Modifier.alignByBaseline())
             Spacer(Modifier.weight(1f))
             Box {
-                Text("···", style = chrome(20, t.muted), modifier = Modifier.alignByBaseline().clickable { menu = true })
+                Text("···", style = chrome(20, t.muted), modifier = Modifier.clickable { menu = true })
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("Lock now") }, onClick = { menu = false; vm.lock() })
                 }
