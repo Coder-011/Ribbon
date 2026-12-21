@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -71,7 +72,7 @@ fun EntryRow(e: Entry, showRail: Boolean, showDate: Boolean, onClick: () -> Unit
         if (showRail) Column(Modifier.width(44.dp)) {
             if (showDate) {
                 val d = e.date()
-                Text(d.dayOfMonth.toString(), style = serif(30, t.ink, FontWeight.Light))
+                Text(d.dayOfMonth.toString(), style = serif(30, if (d == LocalDate.now()) t.accent else t.ink, FontWeight.Light))
                 Text(d.weekdayShort(), style = chrome(12, t.muted))
             }
         }
@@ -211,7 +212,7 @@ fun ReaderScreen(vm: AppViewModel, id: Long) {
                 }
             }
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 560.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {

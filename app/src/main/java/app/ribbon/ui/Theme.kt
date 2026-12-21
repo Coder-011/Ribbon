@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -67,14 +67,17 @@ val MoodLabels = listOf("Rough", "Low", "Okay", "Good", "Great")
 
 /** Reading face (Literata when bundled; serif fallback keeps per-character Devanagari fallback). */
 fun serif(size: Int, color: Color, weight: FontWeight = FontWeight.Normal, lh: Float = 0f) = TextStyle(
-    fontFamily = FontFamily.Serif, fontSize = size.sp, fontWeight = weight, color = color,
-    lineHeight = if (lh > 0f) (size * lh).sp else TextUnit.Unspecified
+    fontFamily = Literata, fontSize = size.sp, fontWeight = weight, color = color,
+    lineHeight = if (lh > 0f) (size * lh).sp else TextUnit.Unspecified,
+    // Large numerals and titles sit tighter; body keeps default tracking.
+    letterSpacing = when { size >= 60 -> (-2).sp; size >= 30 -> (-0.6).sp; size >= 18 && weight == FontWeight.SemiBold -> (-0.2).sp; else -> 0.sp },
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 )
 
 /** App chrome. Plain zero and tabular figures so dates like 10, 20, 30 never read as struck through. */
 fun chrome(size: Int, color: Color, weight: FontWeight = FontWeight.Normal) = TextStyle(
-    fontFamily = FontFamily.SansSerif, fontSize = size.sp, fontWeight = weight, color = color,
-    fontFeatureSettings = "zero 0, tnum"
+    fontFamily = Atkinson, fontSize = size.sp, fontWeight = weight, color = color,
+    fontFeatureSettings = "zero 0, tnum", letterSpacing = if (size <= 13) 0.2.sp else 0.sp
 )
 
 @Composable

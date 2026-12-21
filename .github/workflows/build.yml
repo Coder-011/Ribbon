@@ -10,6 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch fonts (Literata, Atkinson Hyperlegible Next; OFL)
+        run: |
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          mkdir -p app/src/main/res/font
+          curl -fsSL "$B/literata/Literata%5Bopsz%2Cwght%5D.ttf" -o app/src/main/res/font/literata.ttf
+          curl -fsSL "$B/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf" -o app/src/main/res/font/atkinson.ttf
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
